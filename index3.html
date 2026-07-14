@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Sillarix AQP · Descubre Arequipa</title>
+<meta name="description" content="Guía turística y cultural de Arequipa: distritos, lugares turísticos, restaurantes, mapa, eventos y transporte.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{
+  --forest:#24402E; --forest-dark:#152A1C; --sage:#5C7A5F;
+  --cream:#F7F1E2; --cream-2:#EFE4CC; --white:#FFFFFF;
+  --ink:#2A2721; --ink-soft:#6B6455;
+  --terracotta:#B5744A; --terracotta-dark:#8f5836; --gold:#C99A3E; --line:#E3D8BE;
+  --radius-lg:22px; --radius-md:14px; --radius-sm:9px;
+  --shadow-sm:0 2px 10px rgba(21,42,28,0.08); --shadow-md:0 10px 30px rgba(21,42,28,0.14);
+  --font-display:'Fraunces',serif; --font-body:'Work Sans',-apple-system,sans-serif;
+  --nav-h:64px; --bottom-h:64px;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;font-family:var(--font-body);background:var(--cream);color:var(--ink);-webkit-font-smoothing:antialiased;}
+body.splash-active{overflow:hidden;height:100%;}
+img{max-width:100%;display:block;}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;cursor:pointer;}
+h1,h2,h3,h4{font-family:var(--font-display);margin:0;color:var(--forest-dark);}
+p{margin:0;line-height:1.55;}
+.container{max-width:1180px;margin:0 auto;padding:0 20px;}
+.icon{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.15em;}
+.hidden{display:none !important;}
+.eyebrow{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--terracotta-dark);font-weight:600;}
+.section-head{max-width:640px;margin:0 auto 34px;text-align:center;}
+.section-head h2{font-size:clamp(26px,4vw,38px);margin-top:8px;line-height:1.15;}
+.section-head p{color:var(--ink-soft);margin-top:12px;font-size:15.5px;}
+section{padding:64px 0;}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:100px;border:none;font-weight:600;font-size:14.5px;transition:transform .15s ease, box-shadow .15s ease;}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:var(--forest);color:var(--cream);box-shadow:var(--shadow-sm);}
+.btn-primary:hover{box-shadow:var(--shadow-md);}
+.btn-outline{background:transparent;color:var(--forest);border:1.5px solid var(--forest);}
+.btn-ghost{background:var(--white);color:var(--forest);border:1px solid var(--line);}
+
+/* ===== SPLASH ===== */
+.splash{position:fixed;inset:0;z-index:1000;background:var(--cream);display:flex;flex-direction:column;overflow:hidden;}
+.splash-illustration{flex:1;position:relative;display:flex;align-items:flex-end;justify-content:center;min-height:0;}
+.splash-illustration svg{width:100%;height:100%;display:block;}
+.splash-content{padding:22px 32px 52px;text-align:center;}
+.splash-content .mark{width:60px;height:60px;margin:0 auto 14px;}
+.splash-content h1{font-size:30px;letter-spacing:.01em;color:var(--forest-dark);}
+.splash-content h1 small{display:block;font-family:var(--font-body);font-weight:500;font-size:11.5px;letter-spacing:.2em;color:var(--sage);text-transform:uppercase;margin-top:6px;}
+.splash-content p{color:var(--ink-soft);font-size:14px;margin:12px auto 26px;max-width:320px;}
+.splash-content .btn{width:100%;max-width:360px;justify-content:center;padding:16px;font-size:15px;}
+
+/* ===== LANGUAGE SCREEN ===== */
+.lang-screen{position:fixed;inset:0;z-index:1000;background:var(--cream);display:flex;flex-direction:column;justify-content:center;padding:32px;text-align:center;}
+.lang-screen .mark{width:46px;height:46px;margin:0 auto 22px;}
+.lang-screen h2{font-size:23px;line-height:1.35;}
+.lang-screen h2 .sub{display:block;font-family:var(--font-body);font-weight:400;font-size:15px;color:var(--ink-soft);margin-top:4px;}
+.lang-options{display:flex;flex-direction:column;gap:12px;max-width:360px;margin:30px auto 0;}
+.lang-option{display:flex;align-items:center;gap:12px;padding:16px 18px;border-radius:14px;border:1.5px solid var(--line);background:var(--white);font-size:16px;font-weight:600;color:var(--ink);text-align:left;transition:.15s ease;}
+.lang-option .flag{font-size:22px;}
+.lang-option.selected{border-color:var(--forest);background:var(--cream-2);}
+.lang-option .check{margin-left:auto;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);flex:none;position:relative;background:var(--white);}
+.lang-option.selected .check{background:var(--forest);border-color:var(--forest);}
+.lang-option.selected .check::after{content:'';position:absolute;left:6px;top:2px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);}
+.lang-continue{max-width:360px;width:100%;margin:26px auto 0;padding:16px;justify-content:center;opacity:.45;pointer-events:none;}
+.lang-continue.enabled{opacity:1;pointer-events:auto;}
+
+/* ===== TOP NAV ===== */
+.topnav{position:sticky;top:0;z-index:200;background:rgba(247,241,226,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);}
+.topnav .container{height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;gap:14px;}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:700;font-size:19px;color:var(--forest-dark);letter-spacing:.01em;}
+.brand .mark{width:34px;height:34px;flex:none;}
+.brand small{display:block;font-family:var(--font-body);font-weight:500;font-size:10px;letter-spacing:.16em;color:var(--sage);text-transform:uppercase;margin-top:1px;}
+.nav-links{display:none;gap:26px;align-items:center;}
+.nav-links a{font-size:14.5px;font-weight:500;color:var(--ink);opacity:.8;padding:6px 2px;border-bottom:2px solid transparent;}
+.nav-links a:hover{opacity:1;border-color:var(--terracotta);}
+.nav-cta{display:none;}
+.lang-toggle,.hamburger{width:40px;height:40px;border-radius:50%;background:var(--white);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;flex:none;font-size:12px;font-weight:700;color:var(--forest);}
+@media(min-width:900px){.nav-links{display:flex;}.nav-cta{display:inline-flex;}.hamburger{display:none;}}
+
+.mobile-menu{position:fixed;inset:var(--nav-h) 0 0 0;background:var(--cream);z-index:190;padding:24px 20px;display:none;flex-direction:column;gap:4px;overflow-y:auto;}
+.mobile-menu.open{display:flex;}
+.mobile-menu a{padding:16px 4px;font-size:17px;font-weight:600;color:var(--forest-dark);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;}
+
+/* ===== HERO ===== */
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#EFE4CC 0%, #F7F1E2 55%);padding:56px 0 0;}
+.hero .container{position:relative;z-index:2;text-align:center;}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--white);padding:7px 16px;border-radius:100px;box-shadow:var(--shadow-sm);}
+.hero h1{font-size:clamp(34px,6.5vw,64px);line-height:1.05;margin:20px 0 16px;color:var(--forest-dark);}
+.hero h1 em{font-style:italic;color:var(--terracotta);}
+.hero .sub{max-width:560px;margin:0 auto;color:var(--ink-soft);font-size:16.5px;}
+.search-wrap{position:relative;max-width:560px;margin:30px auto 0;}
+.search-bar{display:flex;gap:8px;background:var(--white);padding:8px;border-radius:100px;box-shadow:var(--shadow-md);border:1px solid var(--line);}
+.search-bar input{flex:1;border:none;background:transparent;padding:10px 14px;font-size:15px;font-family:inherit;outline:none;color:var(--ink);}
+.search-bar .icon{margin-left:8px;color:var(--ink-soft);}
+.search-results{position:absolute;top:calc(100% + 8px);left:0;right:0;background:var(--white);border-radius:var(--radius-md);box-shadow:var(--shadow-md);border:1px solid var(--line);max-height:340px;overflow-y:auto;text-align:left;z-index:50;display:none;}
+.search-results.show{display:block;}
+.search-results .sr-item{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);}
+.search-results .sr-item:last-child{border-bottom:none;}
+.search-results .sr-item:hover{background:var(--cream);cursor:pointer;}
+.sr-icon{width:38px;height:38px;border-radius:10px;background:var(--cream-2);display:flex;align-items:center;justify-content:center;color:var(--forest);flex:none;}
+.sr-text b{display:block;font-size:14.5px;color:var(--ink);}
+.sr-text span{font-size:12.5px;color:var(--ink-soft);}
+.search-empty{padding:18px 16px;font-size:14px;color:var(--ink-soft);}
+.hero-stats{display:flex;justify-content:center;gap:clamp(18px,5vw,48px);margin:36px 0 0;flex-wrap:wrap;}
+.hero-stats div{text-align:center;}
+.hero-stats strong{display:block;font-family:var(--font-display);font-size:26px;color:var(--forest-dark);}
+.hero-stats span{font-size:12.5px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;}
+.hero-art{position:relative;height:120px;margin-top:44px;}
+.hero-art svg{position:absolute;bottom:0;width:100%;height:100%;}
+
+/* ===== REAL PHOTO THUMBNAILS ===== */
+.thumb-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.photo-credit{font-size:10.5px;color:var(--ink-soft);opacity:.7;text-align:right;margin-top:-2px;}
+
+/* ===== QUICK ACTIONS ===== */
+.quick-actions{padding:40px 0 10px;}
+.qa-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+@media(min-width:700px){.qa-grid{grid-template-columns:repeat(8,1fr);}}
+.qa-item{background:var(--white);border:1px solid var(--line);border-radius:var(--radius-md);padding:16px 8px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;transition:transform .15s ease, box-shadow .15s ease;}
+.qa-item:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);}
+.qa-item .qa-ic{width:44px;height:44px;border-radius:50%;background:var(--cream-2);display:flex;align-items:center;justify-content:center;color:var(--forest);font-size:20px;}
+.qa-item span{font-size:12px;font-weight:600;color:var(--ink);}
+
+/* ===== GRIDS ===== */
+.grid{display:grid;gap:20px;}
+.grid-districts{grid-template-columns:repeat(2,1fr);}
+@media(min-width:640px){.grid-districts{grid-template-columns:repeat(3,1fr);}}
+@media(min-width:960px){.grid-districts{grid-template-columns:repeat(5,1fr);}}
+.grid-places{grid-template-columns:1fr;}
+@media(min-width:640px){.grid-places{grid-template-columns:repeat(2,1fr);}}
+@media(min-width:1000px){.grid-places{grid-template-columns:repeat(3,1fr);}}
+.district-card{background:var(--white);border-radius:var(--radius-md);overflow:hidden;border:1px solid var(--line);cursor:pointer;transition:transform .18s ease, box-shadow .18s ease;}
+.district-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);}
+.district-card .thumb{height:96px;display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--white);}
+.district-card .body{padding:12px 14px 16px;}
+.district-card h3{font-size:15.5px;margin-bottom:4px;}
+.district-card p{font-size:12px;color:var(--ink-soft);line-height:1.4;}
+.place-card{background:var(--white);border-radius:var(--radius-md);overflow:hidden;border:1px solid var(--line);cursor:pointer;transition:transform .18s ease, box-shadow .18s ease;display:flex;flex-direction:column;}
+.place-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);}
+.place-card .thumb{height:140px;display:flex;align-items:center;justify-content:center;font-size:40px;color:var(--white);position:relative;}
+.place-card .badge{position:absolute;top:10px;left:10px;background:rgba(255,255,255,.92);color:var(--forest-dark);font-size:11px;font-weight:700;padding:4px 10px;border-radius:100px;text-transform:uppercase;letter-spacing:.03em;}
+.place-card .fav{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;color:var(--terracotta);border:none;}
+.place-card .fav.active .icon{fill:var(--terracotta);}
+.place-card .body{padding:14px 16px 16px;flex:1;display:flex;flex-direction:column;gap:6px;}
+.place-card h3{font-size:16px;}
+.place-card .rating{display:flex;align-items:center;gap:4px;color:var(--gold);font-weight:700;font-size:13px;}
+.place-card .rating .icon{width:14px;height:14px;}
+.place-card .desc{font-size:13px;color:var(--ink-soft);line-height:1.45;flex:1;}
+.place-card .foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:12px;color:var(--sage);font-weight:600;}
+.filters-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:30px;}
+.chip{padding:9px 18px;border-radius:100px;border:1px solid var(--line);background:var(--white);font-size:13.5px;font-weight:600;color:var(--ink-soft);transition:.15s ease;}
+.chip.active{background:var(--forest);color:var(--cream);border-color:var(--forest);}
+
+.section-alt{background:var(--white);}
+.section-forest{background:var(--forest-dark);color:var(--cream);}
+.section-forest .section-head p{color:#C9D3C7;}
+.section-forest h2{color:var(--cream);}
+
+#leaflet-map{width:100%;height:460px;border-radius:var(--radius-lg);border:1px solid var(--line);box-shadow:var(--shadow-sm);}
+.map-legend{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:18px;font-size:13px;color:var(--ink-soft);}
+.map-legend span{display:inline-flex;align-items:center;gap:7px;}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block;}
+
+.events-list{display:flex;flex-direction:column;gap:0;max-width:760px;margin:0 auto;}
+.event-row{display:flex;gap:18px;padding:20px 0;border-bottom:1px solid rgba(255,255,255,.12);align-items:flex-start;}
+.event-row:last-child{border-bottom:none;}
+.event-date{flex:none;width:64px;height:64px;border-radius:14px;background:var(--terracotta);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-display);}
+.event-date strong{font-size:20px;line-height:1;}
+.event-date span{font-size:10px;text-transform:uppercase;letter-spacing:.06em;}
+.event-body h4{color:var(--cream);font-size:16.5px;margin-bottom:5px;}
+.event-body p{color:#C9D3C7;font-size:13.5px;}
+.event-body .loc{display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:12.5px;color:var(--gold);font-weight:600;}
+
+.transport-grid{display:grid;gap:18px;grid-template-columns:1fr;}
+@media(min-width:640px){.transport-grid{grid-template-columns:repeat(2,1fr);}}
+@media(min-width:1000px){.transport-grid{grid-template-columns:repeat(4,1fr);}}
+.transport-card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius-md);padding:22px;}
+.transport-card h4{font-size:16px;margin:14px 0 8px;}
+.transport-card p{font-size:13.5px;color:var(--ink-soft);}
+.transport-card ul{margin:10px 0 0;padding-left:18px;font-size:13px;color:var(--ink-soft);line-height:1.7;}
+
+footer{background:var(--forest-dark);color:#C9D3C7;padding:56px 0 0;}
+.foot-grid{display:grid;gap:32px;grid-template-columns:1fr;padding-bottom:36px;border-bottom:1px solid rgba(255,255,255,.12);}
+@media(min-width:760px){.foot-grid{grid-template-columns:2fr 1fr 1fr 1fr;}}
+.foot-grid h5{color:var(--cream);font-family:var(--font-body);font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px;}
+.foot-grid a{display:block;font-size:14px;color:#C9D3C7;padding:5px 0;opacity:.85;}
+.foot-grid a:hover{opacity:1;color:var(--gold);}
+.foot-brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--cream);margin-bottom:12px;}
+.foot-brand .mark{width:32px;height:32px;}
+.foot-note{font-size:13px;color:#9FAE9C;max-width:360px;line-height:1.6;}
+.bottom-bar{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:space-between;padding:22px 0 100px;font-size:12.5px;color:#8FA08C;text-align:center;}
+@media(min-width:640px){.bottom-bar{flex-direction:row;padding-bottom:24px;}}
+.social-row{display:flex;gap:10px;}
+.social-row a{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;}
+
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:210;background:var(--white);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;height:var(--bottom-h);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -6px 20px rgba(21,42,28,.08);}
+.bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink-soft);font-size:10.5px;font-weight:600;flex:1;padding:6px 0;}
+.bottom-nav a .icon{width:21px;height:21px;}
+.bottom-nav a.active{color:var(--forest);}
+@media(min-width:900px){.bottom-nav{display:none;}#appRoot{padding-bottom:0;}}
+@media(max-width:899px){#appRoot{padding-bottom:var(--bottom-h);}}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(21,30,23,.55);z-index:300;display:none;align-items:flex-end;justify-content:center;padding:0;}
+.modal-overlay.show{display:flex;}
+@media(min-width:760px){.modal-overlay{align-items:center;padding:24px;}}
+.modal-box{background:var(--cream);width:100%;max-width:720px;max-height:92vh;overflow-y:auto;border-radius:24px 24px 0 0;position:relative;animation:slideup .25s ease;}
+@media(min-width:760px){.modal-box{border-radius:var(--radius-lg);}}
+@keyframes slideup{from{transform:translateY(30px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.modal-close{position:sticky;top:14px;left:100%;transform:translateX(-14px);width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.92);border:none;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm);z-index:5;color:var(--ink);}
+.modal-hero{height:170px;margin-top:-50px;display:flex;align-items:center;justify-content:center;font-size:56px;color:#fff;}
+.modal-content{padding:22px 24px 32px;}
+.modal-content .cat-badge{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;background:var(--cream-2);color:var(--forest);padding:4px 12px;border-radius:100px;margin-bottom:10px;}
+.modal-content h3{font-size:24px;margin-bottom:6px;}
+.modal-rating{display:flex;align-items:center;gap:6px;color:var(--gold);font-weight:700;font-size:14px;margin-bottom:14px;}
+.modal-rating .icon{width:15px;height:15px;}
+.modal-rating span.count{color:var(--ink-soft);font-weight:500;}
+.modal-desc{font-size:14.5px;color:var(--ink);line-height:1.65;margin-bottom:18px;}
+.modal-desc h4{font-size:13.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--sage);margin-bottom:6px;font-family:var(--font-body);font-weight:700;}
+.gallery-row{display:flex;gap:10px;overflow-x:auto;margin-bottom:20px;padding-bottom:4px;}
+.gallery-row div{flex:none;width:110px;height:78px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;}
+.info-list{display:flex;flex-direction:column;gap:14px;margin-bottom:20px;}
+.info-list .row{display:flex;gap:12px;align-items:flex-start;font-size:14px;}
+.info-list .row .icon{width:18px;height:18px;color:var(--forest);flex:none;margin-top:2px;}
+.info-list .row b{display:block;font-size:12px;color:var(--ink-soft);font-weight:600;text-transform:uppercase;letter-spacing:.03em;margin-bottom:2px;}
+.menu-table{width:100%;border-collapse:collapse;margin-bottom:20px;font-size:14px;}
+.menu-table td{padding:9px 0;border-bottom:1px dashed var(--line);}
+.menu-table td:last-child{text-align:right;font-weight:700;color:var(--terracotta-dark);}
+.mini-map{height:180px;border-radius:var(--radius-md);margin-bottom:18px;border:1px solid var(--line);}
+.modal-actions{display:flex;gap:10px;flex-wrap:wrap;}
+.dm-tabs{display:flex;gap:8px;overflow-x:auto;margin:6px 0 18px;}
+.dm-tab{padding:8px 16px;border-radius:100px;border:1px solid var(--line);background:var(--white);font-size:13px;font-weight:600;color:var(--ink-soft);flex:none;}
+.dm-tab.active{background:var(--forest);color:var(--cream);border-color:var(--forest);}
+.dm-list{display:flex;flex-direction:column;gap:10px;}
+.dm-row{display:flex;gap:12px;align-items:center;background:var(--white);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;cursor:pointer;}
+.dm-row:hover{border-color:var(--sage);}
+.dm-ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;flex:none;}
+.dm-row .t b{display:block;font-size:14px;}
+.dm-row .t span{font-size:12px;color:var(--ink-soft);}
+
+.toast{position:fixed;bottom:calc(var(--bottom-h) + 18px);left:50%;transform:translateX(-50%) translateY(20px);background:var(--forest-dark);color:var(--cream);padding:12px 20px;border-radius:100px;font-size:13.5px;box-shadow:var(--shadow-md);opacity:0;pointer-events:none;transition:all .25s ease;z-index:400;}
+@media(min-width:900px){.toast{bottom:24px;}}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.empty-state{text-align:center;padding:40px 20px;color:var(--ink-soft);font-size:14.5px;}
+
+.c1{background:linear-gradient(135deg,#3C5C41,#24402E);}
+.c2{background:linear-gradient(135deg,#B5744A,#8f5836);}
+.c3{background:linear-gradient(135deg,#C99A3E,#a87a28);}
+.c4{background:linear-gradient(135deg,#5C7A5F,#3C5C41);}
+.c5{background:linear-gradient(135deg,#8C6A4A,#6b4e33);}
+::-webkit-scrollbar{height:8px;width:8px;}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px;}
+</style>
+</head>
+<body class="splash-active">
+
+<!-- ============ SPLASH ============ -->
+<div class="splash" id="splashScreen">
+  <div class="splash-illustration">
+    <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice">
+      <polygon points="0,300 0,190 60,140 130,190 200,110 240,160 280,130 320,180 400,150 400,300" fill="#E3D8BE"/>
+      <polygon points="0,300 0,230 90,190 180,230 260,170 340,220 400,200 400,300" fill="#EFE4CC"/>
+      <g fill="#C9BE9E">
+        <rect x="150" y="120" width="14" height="70"/>
+        <rect x="180" y="98" width="18" height="92"/>
+        <rect x="212" y="120" width="14" height="70"/>
+        <polygon points="150,120 157,104 164,120"/>
+        <polygon points="180,98 189,76 198,98"/>
+        <polygon points="212,120 219,104 226,120"/>
+      </g>
+      <polygon points="55,140 92,66 128,140" fill="#C9BE9E"/>
+      <circle cx="92" cy="68" r="5" fill="#F7F1E2"/>
+    </svg>
+  </div>
+  <div class="splash-content">
+    <svg class="mark" viewBox="0 0 40 40" fill="none"><path d="M4 30 L14 14 L20 22 L26 10 L36 30 Z" fill="#24402E"/><circle cx="26" cy="8" r="2.2" fill="#F7F1E2"/></svg>
+    <h1>SILLARIX AQP<small>Descubre Arequipa</small></h1>
+    <p>Toda Arequipa en un solo lugar.</p>
+    <button class="btn btn-primary" id="btnExplorar">Explorar ahora</button>
+  </div>
+</div>
+
+<!-- ============ LANGUAGE SCREEN ============ -->
+<div class="lang-screen hidden" id="langScreen">
+  <svg class="mark" viewBox="0 0 40 40" fill="none"><path d="M4 30 L14 14 L20 22 L26 10 L36 30 Z" fill="#24402E"/><circle cx="26" cy="8" r="2.2" fill="#F7F1E2"/></svg>
+  <h2>Selecciona tu idioma<span class="sub">Choose your language</span></h2>
+  <div class="lang-options">
+    <button class="lang-option" data-lang="es" onclick="pickLanguage('es')"><span class="flag">🇵🇪</span> Español<span class="check"></span></button>
+    <button class="lang-option" data-lang="en" onclick="pickLanguage('en')"><span class="flag">🇬🇧</span> English<span class="check"></span></button>
+  </div>
+  <button class="btn btn-primary lang-continue" id="btnContinue">Continuar / Continue</button>
+</div>
+
+<!-- ============ APP ROOT ============ -->
+<div class="hidden" id="appRoot">
+
+<header class="topnav">
+  <div class="container">
+    <a href="#inicio" class="brand">
+      <svg class="mark" viewBox="0 0 40 40" fill="none"><path d="M4 30 L14 14 L20 22 L26 10 L36 30 Z" fill="#24402E"/><circle cx="26" cy="8" r="2.2" fill="#F7F1E2"/></svg>
+      <span>SILLARIX<br><small>AQP · Descubre Arequipa</small></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#distritos" data-i18n="navD">Distritos</a>
+      <a href="#lugares" data-i18n="navL">Lugares</a>
+      <a href="#restaurantes" data-i18n="navR">Restaurantes</a>
+      <a href="#mapa" data-i18n="navMapa">Mapa</a>
+      <a href="#eventos" data-i18n="navE">Eventos</a>
+      <a href="#transporte" data-i18n="navT">Transporte</a>
+    </nav>
+    <a href="#mapa" class="btn btn-primary nav-cta">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M4 5l6-2 6 2 6-2v16l-6 2-6-2-6 2V5z"/><path d="M10 3v16M16 5v16"/></svg>
+      <span data-i18n="verMapaBtn">Ver mapa</span>
+    </a>
+    <button class="lang-toggle" id="langToggleBtn" onclick="applyLanguage(state.lang==='es'?'en':'es')">EN</button>
+    <button class="hamburger" id="btnMenu" aria-label="Abrir menú">
+      <svg class="icon" viewBox="0 0 24 24" style="width:20px;height:20px;"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#distritos" onclick="closeMobileMenu()"><span data-i18n="navD">Distritos</span> <svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px;"><path d="M9 6l6 6-6 6"/></svg></a>
+  <a href="#lugares" onclick="closeMobileMenu()"><span data-i18n="lugTitle">Lugares turísticos</span> <svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px;"><path d="M9 6l6 6-6 6"/></svg></a>
+  <a href="#restaurantes" onclick="closeMobileMenu()"><span data-i18n="navR">Restaurantes</span> <svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px;"><path d="M9 6l6 6-6 6"/></svg></a>
+  <a href="#mapa" onclick="closeMobileMenu()"><span data-i18n="mapTitle">Mapa general</span> <svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px;"><path d="M9 6l6 6-6 6"/></svg></a>
+  <a href="#eventos" onclick="closeMobileMenu()"><span data-i18n="navE">Eventos</span> <svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px;"><path d="M9 6l6 6-6 6"/></svg></a>
+  <a href="#transporte" onclick="closeMobileMenu()"><span data-i18n="navT">Transporte</span> <svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px;"><path d="M9 6l6 6-6 6"/></svg></a>
+  <a href="#contacto" onclick="closeMobileMenu()"><span data-i18n="menuAcerca">Acerca de Sillarix</span> <svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px;"><path d="M9 6l6 6-6 6"/></svg></a>
+</div>
+
+<section id="inicio" class="hero">
+  <div class="container">
+    <span class="eyebrow" data-i18n="heroEyebrow">🏔️ Toda Arequipa en un solo lugar</span>
+    <h1><span data-i18n="heroTitleA">Descubre la </span><em data-i18n="heroTitleEm">Ciudad Blanca</em><span data-i18n="heroTitleB"> a tu manera</span></h1>
+    <p class="sub" data-i18n="heroSub">Explora distritos, lugares turísticos, picanterías tradicionales, eventos y transporte de Arequipa — con mapa interactivo incluido.</p>
+    <div class="search-wrap">
+      <div class="search-bar">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="searchInput" type="text" data-i18n-ph="searchPh" placeholder="Buscar lugares, restaurantes o distritos…" autocomplete="off">
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+    <div class="hero-stats">
+      <div><strong id="statDistritos">10</strong><span data-i18n="statD">Distritos</span></div>
+      <div><strong id="statLugares">8</strong><span data-i18n="statL">Lugares</span></div>
+      <div><strong id="statRestaurantes">5</strong><span data-i18n="statR">Restaurantes</span></div>
+      <div><strong id="statEventos">4</strong><span data-i18n="statE">Eventos</span></div>
+    </div>
+  </div>
+  <div class="hero-art">
+    <svg viewBox="0 0 1200 160" preserveAspectRatio="none">
+      <polygon points="0,160 0,110 120,60 220,110 340,40 420,90 480,50 540,100 620,70 700,110 780,60 860,100 960,55 1060,100 1150,80 1200,110 1200,160" fill="#E3D8BE"/>
+      <polygon points="0,160 0,135 150,95 300,135 470,80 560,130 650,100 760,140 900,90 1050,140 1200,120 1200,160" fill="#EFE4CC"/>
+      <polygon points="380,90 420,40 460,90" fill="#C9BE9E"/>
+      <circle cx="420" cy="38" r="4" fill="#F7F1E2"/>
+    </svg>
+  </div>
+</section>
+
+<!-- Añadimos ID a esta sección para poder ocultarla/mostrarla de forma aislada -->
+<section id="quick-actions" class="quick-actions"><div class="container"><div class="qa-grid" id="quickActions"></div></div></section>
+
+<section id="distritos">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow" data-i18n="distEyebrow">Explora por zonas</span>
+      <h2 data-i18n="distTitle">10 distritos, un mismo destino</h2>
+      <p data-i18n="distDesc">Cada distrito de Arequipa tiene su propio carácter.</p>
+    </div>
+    <div class="grid grid-districts" id="districtsGrid"></div>
+  </div>
+</section>
+
+<section id="lugares" class="section-alt">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow" data-i18n="lugEyebrow">Imprescindibles</span>
+      <h2 data-i18n="lugTitle">Lugares turísticos destacados</h2>
+      <p data-i18n="lugDesc">Miradores, monasterios y rincones de sillar.</p>
+    </div>
+    <div class="filters-row" id="placeFilters"></div>
+    <div class="grid grid-places" id="placesGrid"></div>
+  </div>
+</section>
+
+<section id="restaurantes">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow" data-i18n="restEyebrow">Sabor arequipeño</span>
+      <h2 data-i18n="restTitle">Picanterías y restaurantes</h2>
+      <p data-i18n="restDesc">Del rocoto relleno al chupe de camarones.</p>
+    </div>
+    <div class="grid grid-places" id="restaurantsGrid"></div>
+  </div>
+</section>
+
+<section id="mapa" class="section-alt">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow" data-i18n="mapEyebrow">Vista general</span>
+      <h2 data-i18n="mapTitle">Mapa de Arequipa</h2>
+      <p data-i18n="mapDesc">Filtra por categoría y toca cualquier marcador.</p>
+    </div>
+    <div class="filters-row" id="mapFilters"></div>
+    <div id="leaflet-map"></div>
+    <div class="map-legend">
+      <span><i class="dot" style="background:#24402E"></i><span data-i18n="legD">Distritos</span></span>
+      <span><i class="dot" style="background:#B5744A"></i><span data-i18n="legL">Lugares turísticos</span></span>
+      <span><i class="dot" style="background:#C99A3E"></i><span data-i18n="legR">Restaurantes</span></span>
+    </div>
+  </div>
+</section>
+
+<section id="eventos" class="section-forest">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow" data-i18n="evEyebrow">Agenda</span>
+      <h2 data-i18n="evTitle">Eventos y actividades</h2>
+      <p data-i18n="evDesc">Festividades y ferias durante todo el año.</p>
+    </div>
+    <div class="events-list" id="eventsList"></div>
+  </div>
+</section>
+
+<section id="transporte">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow" data-i18n="trEyebrow">Cómo moverte</span>
+      <h2 data-i18n="trTitle">Transporte en la ciudad</h2>
+      <p data-i18n="trDesc">Opciones para llegar a cada distrito.</p>
+    </div>
+    <div class="transport-grid" id="transportGrid"></div>
+  </div>
+</section>
+
+<footer id="contacto">
+  <div class="container">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand">
+          <svg class="mark" viewBox="0 0 40 40" fill="none"><path d="M4 30 L14 14 L20 22 L26 10 L36 30 Z" fill="#F7F1E2"/><circle cx="26" cy="8" r="2.2" fill="#24402E"/></svg>
+          SILLARIX AQP
+        </div>
+        <p class="foot-note" data-i18n="footAbout">Guía informativa de Arequipa.</p>
+      </div>
+      <div>
+        <h5 data-i18n="footExplorar">Explorar</h5>
+        <a href="#distritos" data-i18n="navD">Distritos</a>
+        <a href="#lugares" data-i18n="lugTitle">Lugares turísticos</a>
+        <a href="#restaurantes" data-i18n="navR">Restaurantes</a>
+        <a href="#mapa" data-i18n="navMapa">Mapa</a>
+      </div>
+      <div>
+        <h5 data-i18n="footPlanifica">Planifica</h5>
+        <a href="#eventos" data-i18n="navE">Eventos</a>
+        <a href="#transporte" data-i18n="navT">Transporte</a>
+        <a href="#inicio" data-i18n="footBuscar">Buscar</a>
+      </div>
+      <div>
+        <h5 data-i18n="footContacto">Contacto</h5>
+        <a href="mailto:hola@sillarixaqp.pe">hola@sillarixaqp.pe</a>
+        <a href="tel:+51054000000">(054) 000 000</a>
+        <a href="#inicio">Arequipa, Perú</a>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <span data-i18n="footCopy">© 2026 Sillarix AQP</span>
+      <div class="social-row">
+        <a href="#" aria-label="Instagram"><svg class="icon" viewBox="0 0 24 24" style="color:#F7F1E2;width:16px;height:16px;"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1"/></svg></a>
+        <a href="#" aria-label="Facebook"><svg class="icon" viewBox="0 0 24 24" style="color:#F7F1E2;width:16px;height:16px;"><path d="M15 4h-2a4 4 0 00-4 4v3H7v4h2v6h4v-6h3l1-4h-4V8a1 1 0 011-1h3z"/></svg></a>
+        <a href="#" aria-label="Web"><svg class="icon" viewBox="0 0 24 24" style="color:#F7F1E2;width:16px;height:16px;"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18 14 14 0 010-18z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<nav class="bottom-nav" id="bottomNav">
+  <a href="#inicio" class="active" data-tab="inicio"><svg class="icon" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><span data-i18n="bnInicio">Inicio</span></a>
+  <a href="#distritos" data-tab="distritos"><svg class="icon" viewBox="0 0 24 24"><path d="M12 21s7-7.5 7-12a7 7 0 10-14 0c0 4.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.3"/></svg><span data-i18n="bnDistritos">Distritos</span></a>
+  <a href="#mapa" data-tab="mapa"><svg class="icon" viewBox="0 0 24 24"><path d="M4 5l6-2 6 2 6-2v16l-6 2-6-2-6 2V5z"/><path d="M10 3v16M16 5v16"/></svg><span data-i18n="bnMapa">Mapa</span></a>
+  <a href="#restaurantes" data-tab="restaurantes"><svg class="icon" viewBox="0 0 24 24"><path d="M7 2v8M5 2v5a2 2 0 002 2 2 2 0 002-2V2M17 2c-1.7 0-3 2.5-3 5.5S15.3 12 17 12s1-3 1-3.5V2M17 12v10"/></svg><span data-i18n="bnComer">Comer</span></a>
+  <a href="#contacto" data-tab="mas"><svg class="icon" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span data-i18n="bnMas">Más</span></a>
+</nav>
+
+<div class="modal-overlay" id="modalOverlay"><div class="modal-box" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+
+</div><!-- /appRoot -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* ================= STRINGS (UI chrome) ================= */
+const STRINGS = {
+  es:{navD:'Distritos',navL:'Lugares',navR:'Restaurantes',navMapa:'Mapa',navE:'Eventos',navT:'Transporte',verMapaBtn:'Ver mapa',menuAcerca:'Acerca de Sillarix',
+    heroEyebrow:'🏔️ Toda Arequipa en un solo lugar',heroTitleA:'Descubre la ',heroTitleEm:'Ciudad Blanca',heroTitleB:' a tu manera',
+    heroSub:'Explora distritos, lugares turísticos, picanterías tradicionales, eventos y transporte de Arequipa — con mapa interactivo incluido.',
+    searchPh:'Buscar lugares, restaurantes o distritos…',statD:'Distritos',statL:'Lugares',statR:'Restaurantes',statE:'Eventos',
+    qaD:'Distritos',qaL:'Lugares',qaR:'Restaurantes',qaH:'Hospedajes',qaT:'Transporte',qaE:'Eventos',qaS:'Servicios',qaM:'Mapa',
+    distEyebrow:'Explora por zonas',distTitle:'10 distritos, un mismo destino',distDesc:'Cada distrito de Arequipa tiene su propio carácter: miradores, campiña, sillar colonial o rutas de altura. Elige uno para ver sus lugares, restaurantes y más.',
+    lugEyebrow:'Imprescindibles',lugTitle:'Lugares turísticos destacados',lugDesc:'Miradores, monasterios y rincones de sillar que cuentan la historia de la ciudad.',
+    filtTodos:'Todos',filtHist:'Históricos',filtNat:'Naturales',filtCult:'Culturales',
+    restEyebrow:'Sabor arequipeño',restTitle:'Picanterías y restaurantes',restDesc:'Del rocoto relleno al chupe de camarones: dónde probar la cocina tradicional de Arequipa.',
+    mapEyebrow:'Vista general',mapTitle:'Mapa de Arequipa',mapDesc:'Filtra por categoría y toca cualquier marcador para ver el detalle del lugar.',
+    legD:'Distritos',legL:'Lugares turísticos',legR:'Restaurantes',mfTodos:'Todos',mfD:'Distritos',mfL:'Lugares',mfR:'Restaurantes',
+    evEyebrow:'Agenda',evTitle:'Eventos y actividades',evDesc:'Festividades y ferias que dan vida a la ciudad durante todo el año.',
+    trEyebrow:'Cómo moverte',trTitle:'Transporte en la ciudad',trDesc:'Opciones para llegar a cada distrito, mirador o picantería.',
+    footAbout:'Guía informativa de Arequipa creada para ayudarte a descubrir distritos, lugares turísticos, gastronomía, eventos y transporte de la Ciudad Blanca. Contenido de ejemplo: verifica horarios, precios y contactos antes de tu visita.',
+    footExplorar:'Explorar',footPlanifica:'Planifica',footContacto:'Contacto',footBuscar:'Buscar',footCopy:'© 2026 Sillarix AQP · Hecho con cariño en Arequipa',
+    bnInicio:'Inicio',bnDistritos:'Distritos',bnMapa:'Mapa',bnComer:'Comer',bnMas:'Más',
+    badgeLugar:'Lugar turístico',badgeResto:'Restaurante',badgeDistrito:'Distrito',badgeHospedaje:'Hospedaje',
+    historiaL:'Historia',sobreL:'Sobre el lugar',menuL:'Menú destacado',dirL:'Dirección',horL:'Horario',precioL:'Precio',telL:'Teléfono',
+    comoLlegar:'Cómo llegar',guardarBtn:'Guardar',toastQuit:'Quitado de favoritos',toastSave:'Guardado en favoritos',reservarBtn:'Reservar / Llamar',
+    verDistritoLink:'Ver distrito →',verDetalleLink:'Ver detalle →',verMapaGeneralBtn:'Ver en el mapa general',sinCat:'No hay lugares en esta categoría todavía.',
+    dmTodos:'Todos',dmLugares:'Lugares turísticos',dmRestaurantes:'Restaurantes',dmHospedajes:'Hospedajes',dmSinItems:'Aún no hay elementos en esta categoría.',
+    searchEmpty:'Sin resultados para',langBtn:'EN'},
+  en:{navD:'Districts',navL:'Places',navR:'Restaurants',navMapa:'Map',navE:'Events',navT:'Transport',verMapaBtn:'View map',menuAcerca:'About Sillarix',
+    heroEyebrow:'🏔️ All of Arequipa in one place',heroTitleA:'Discover the ',heroTitleEm:'White City',heroTitleB:' your way',
+    heroSub:'Explore districts, tourist sites, traditional picanterías, events and transport in Arequipa — with an interactive map included.',
+    searchPh:'Search places, restaurants or districts…',statD:'Districts',statL:'Places',statR:'Restaurants',statE:'Events',
+    qaD:'Districts',qaL:'Places',qaR:'Restaurants',qaH:'Lodging',qaT:'Transport',qaE:'Events',qaS:'Services',qaM:'Map',
+    distEyebrow:'Explore by area',distTitle:'10 districts, one destination',distDesc:"Each district of Arequipa has its own character: viewpoints, countryside, colonial sillar stone or mountain routes. Pick one to see its places, restaurants and more.",
+    lugEyebrow:'Must-see',lugTitle:'Featured tourist sites',lugDesc:"Viewpoints, monasteries and sillar-stone corners that tell the city's story.",
+    filtTodos:'All',filtHist:'Historic',filtNat:'Natural',filtCult:'Cultural',
+    restEyebrow:'Arequipa flavor',restTitle:'Picanterías & restaurants',restDesc:'From stuffed rocoto to shrimp chowder: where to try traditional Arequipa cooking.',
+    mapEyebrow:'Overview',mapTitle:'Map of Arequipa',mapDesc:'Filter by category and tap any marker to see the place detail.',
+    legD:'Districts',legL:'Tourist sites',legR:'Restaurants',mfTodos:'All',mfD:'Districts',mfL:'Places',mfR:'Restaurants',
+    evEyebrow:'Calendar',evTitle:'Events & activities',evDesc:'Festivities and fairs that bring the city to life all year round.',
+    trEyebrow:'Getting around',trTitle:'Transport in the city',trDesc:'Options to reach every district, viewpoint or picantería.',
+    footAbout:"An informative guide to Arequipa built to help you discover the White City's districts, tourist sites, food, events and transport. Sample content: verify hours, prices and contacts before your visit.",
+    footExplorar:'Explore',footPlanifica:'Plan',footContacto:'Contact',footBuscar:'Search',footCopy:'© 2026 Sillarix AQP · Made with care in Arequipa',
+    bnInicio:'Home',bnDistritos:'Districts',bnMapa:'Map',bnComer:'Eat',bnMas:'More',
+    badgeLugar:'Tourist site',badgeResto:'Restaurant',badgeDistrito:'District',badgeHospedaje:'Lodging',
+    historiaL:'History',sobreL:'About this place',menuL:'Featured menu',dirL:'Address',horL:'Hours',precioL:'Price',telL:'Phone',
+    comoLlegar:'Get directions',guardarBtn:'Save',toastQuit:'Removed from favorites',toastSave:'Saved to favorites',reservarBtn:'Reserve / Call',
+    verDistritoLink:'View district →',verDetalleLink:'View detail →',verMapaGeneralBtn:'View on the main map',sinCat:'No places in this category yet.',
+    dmTodos:'All',dmLugares:'Tourist sites',dmRestaurantes:'Restaurants',dmHospedajes:'Lodging',dmSinItems:'No items in this category yet.',
+    searchEmpty:'No results for',langBtn:'ES'}
+};
+
+/* ================= DATA (bilingual fields as {es,en}) ================= */
+const DISTRICTS = [
+  {id:'cercado', name:{es:'Cercado de Arequipa',en:'Arequipa City Center'}, tag:{es:'Centro histórico y monumental',en:'Historic downtown core'}, lat:-16.3989, lng:-71.5350, color:'c1', icon:'⛪'},
+  {id:'yanahuara', name:{es:'Yanahuara',en:'Yanahuara'}, tag:{es:'Miradores y picanterías',en:'Viewpoints and traditional eateries'}, lat:-16.3893, lng:-71.5468, color:'c2', icon:'🌄'},
+  {id:'cayma', name:{es:'Cayma',en:'Cayma'}, tag:{es:'Barrio tradicional, vista al Misti',en:'Traditional neighborhood with Misti views'}, lat:-16.3833, lng:-71.5500, color:'c4', icon:'🏘️'},
+  {id:'sachaca', name:{es:'Sachaca',en:'Sachaca'}, tag:{es:'Campiña y molinos',en:'Countryside and old mills'}, lat:-16.4100, lng:-71.5600, color:'c5', icon:'🌾'},
+  {id:'sabandia', name:{es:'Sabandía',en:'Sabandía'}, tag:{es:'Molinos coloniales',en:'Colonial stone mills'}, lat:-16.4390, lng:-71.4700, color:'c3', icon:'⚙️'},
+  {id:'paucarpata', name:{es:'Paucarpata',en:'Paucarpata'}, tag:{es:'Andenería prehispánica',en:'Pre-Hispanic terraces'}, lat:-16.4310, lng:-71.5000, color:'c1', icon:'🏞️'},
+  {id:'cerrocolorado', name:{es:'Cerro Colorado',en:'Cerro Colorado'}, tag:{es:'Sillar y canteras',en:'Sillar stone quarries'}, lat:-16.3650, lng:-71.5600, color:'c2', icon:'🪨'},
+  {id:'yura', name:{es:'Yura',en:'Yura'}, tag:{es:'Aguas termales',en:'Natural hot springs'}, lat:-16.2450, lng:-71.6800, color:'c4', icon:'♨️'},
+  {id:'characato', name:{es:'Characato',en:'Characato'}, tag:{es:'Campiña y tradición picantera',en:'Countryside and picantería tradition'}, lat:-16.4600, lng:-71.4700, color:'c5', icon:'🌶️'},
+  {id:'chiguata', name:{es:'Chiguata',en:'Chiguata'}, tag:{es:'Puerta a los volcanes',en:'Gateway to the volcanoes'}, lat:-16.3990, lng:-71.3600, color:'c3', icon:'🌋'},
+];
+
+const CAT_KEY = {historicos:'filtHist', naturales:'filtNat', culturales:'filtCult'};
+function catLabel(id){ return STRINGS[state.lang][CAT_KEY[id]] || ''; }
+
+const PLACES = [
+  {id:'mirador-yanahuara', name:{es:'Mirador de Yanahuara',en:'Yanahuara Viewpoint'}, district:'yanahuara', cat:'naturales', rating:4.7, reviews:512, color:'c2', icon:'🌄',
+   desc:{es:'Célebre balcón de sillar con vista panorámica al volcán Misti y a la ciudad.',en:'A famous sillar-stone balcony overlooking the Misti volcano and the city.'},
+   historia:{es:'Construido en 1838, es uno de los balcones coloniales más importantes de Arequipa. Sus arcos de sillar enmarcan una de las vistas más fotografiadas de la ciudad hacia el volcán Misti.',en:"Built in 1838, it is one of Arequipa's most important colonial balconies. Its sillar-stone arches frame one of the city's most photographed views of the Misti volcano."},
+   address:'Av. José Abelardo Quiñones, Yanahuara', hours:{es:'Todos los días · 24 horas',en:'Open daily · 24 hours'}, price:{es:'Ingreso libre',en:'Free entry'}, phone:'(054) 254 000',
+   photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Mt%2C%20Misti%20from%20Mirador%20de%20Yanahuara%2C%20Arequipa%2C%20Peru.JPG'},
+  {id:'santa-catalina', name:{es:'Monasterio de Santa Catalina',en:'Santa Catalina Monastery'}, district:'cercado', cat:'historicos', rating:4.8, reviews:1840, color:'c1', icon:'⛪',
+   desc:{es:'Ciudadela colonial de calles y patios de colores dentro del centro histórico.',en:'A colorful colonial citadel of streets and courtyards inside the historic center.'},
+   historia:{es:'Fundado en 1579, este monasterio funciona como una pequeña ciudad amurallada con calles empedradas, patios y capillas pintadas en tonos añil y ocre.',en:'Founded in 1579, this monastery functions as a small walled city with cobbled streets, courtyards and chapels painted in indigo and ochre tones.'},
+   address:'Calle Santa Catalina 301, Cercado', hours:{es:'Lun-Dom · 9:00 a.m. - 5:00 p.m.',en:'Mon-Sun · 9:00 a.m. - 5:00 p.m.'}, price:{es:'S/ 40 general',en:'S/ 40 general admission'}, phone:'(054) 221 213',
+   photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Monasterio%20de%20Santa%20Catalina%20001%2C%20Arequipa%2C%20Peru.JPG'},
+  {id:'plaza-armas', name:{es:'Plaza de Armas de Arequipa',en:'Plaza de Armas (Main Square)'}, district:'cercado', cat:'historicos', rating:4.8, reviews:2210, color:'c1', icon:'🏛️',
+   desc:{es:'Plaza principal rodeada de portales de sillar y la Catedral de Arequipa.',en:"The main square, surrounded by sillar-stone arcades and Arequipa's Cathedral."},
+   historia:{es:'Corazón de la ciudad desde su fundación española en 1540, rodeada de arquerías de sillar blanco declaradas Patrimonio de la Humanidad por la UNESCO.',en:"The heart of the city since its Spanish founding in 1540, surrounded by white sillar-stone arcades declared a UNESCO World Heritage Site."},
+   address:'Cercado de Arequipa', hours:{es:'Acceso libre todo el día',en:'Open all day'}, price:{es:'Gratuito',en:'Free'}, phone:'(054) 200 000',
+   photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Plaza%20de%20Armas%2C%20Arequipa.JPG'},
+  {id:'molino-sabandia', name:{es:'Molino de Sabandía',en:'Sabandía Mill'}, district:'sabandia', cat:'culturales', rating:4.5, reviews:640, color:'c3', icon:'⚙️',
+   desc:{es:'Molino colonial de piedra rodeado de campiña y andenes agrícolas.',en:'A colonial stone mill surrounded by countryside and farming terraces.'},
+   historia:{es:'Edificado en 1621, fue el primer molino de trigo de la región y hoy conserva su maquinaria original en medio de un paisaje de campiña arequipeña.',en:"Built in 1621, it was the region's first wheat mill and still preserves its original machinery amid the Arequipa countryside."},
+   address:'Sabandía, a 25 min del centro', hours:{es:'Lun-Dom · 9:00 a.m. - 5:00 p.m.',en:'Mon-Sun · 9:00 a.m. - 5:00 p.m.'}, price:{es:'S/ 8 general',en:'S/ 8 general admission'}, phone:'(054) 448 020'},
+  {id:'mundo-alpaca', name:{es:'Mundo Alpaca',en:'Mundo Alpaca'}, district:'yanahuara', cat:'culturales', rating:4.6, reviews:980, color:'c5', icon:'🦙',
+   desc:{es:'Museo textil vivo con alpacas, vicuñas y demostraciones de tejido artesanal.',en:'A living textile museum with alpacas, vicuñas and artisan weaving demonstrations.'},
+   historia:{es:'Un recorrido gratuito por el proceso de la fibra de alpaca, desde el criadero con animales vivos hasta los telares artesanales.',en:'A free tour through the alpaca fiber process, from the live-animal enclosure to the artisan looms.'},
+   address:'Calle Puente Grau, Yanahuara', hours:{es:'Lun-Dom · 8:00 a.m. - 8:00 p.m.',en:'Mon-Sun · 8:00 a.m. - 8:00 p.m.'}, price:{es:'Ingreso libre',en:'Free entry'}, phone:'(054) 605 620'},
+  {id:'iglesia-yanahuara', name:{es:'Iglesia de Yanahuara',en:'Yanahuara Church'}, district:'yanahuara', cat:'historicos', rating:4.5, reviews:410, color:'c2', icon:'⛪',
+   desc:{es:'Iglesia de estilo colonial construida enteramente en sillar.',en:'A colonial-style church built entirely from sillar stone.'},
+   historia:{es:'Templo del siglo XVIII con una fachada barroco-mestiza tallada en sillar, frente a la plaza principal de Yanahuara.',en:"An 18th-century temple with a baroque-mestizo facade carved in sillar stone, facing Yanahuara's main square."},
+   address:'Plaza de Yanahuara', hours:{es:'Lun-Dom · 8:00-12:00 y 3:00-6:00 p.m.',en:'Mon-Sun · 8:00-12:00 and 3:00-6:00 p.m.'}, price:{es:'Ingreso libre',en:'Free entry'}, phone:'(054) 254 011'},
+  {id:'carmen-alto', name:{es:'Mirador de Carmen Alto',en:'Carmen Alto Viewpoint'}, district:'cayma', cat:'naturales', rating:4.6, reviews:355, color:'c4', icon:'🏞️',
+   desc:{es:'Terrazas y andenes con vista a la campiña y los tres volcanes de Arequipa.',en:"Terraces and platforms overlooking the countryside and Arequipa's three volcanoes."},
+   historia:{es:'Ubicado sobre antiguos andenes prehispánicos, ofrece una de las vistas más completas de los volcanes Misti, Chachani y Pichu Pichu.',en:'Set on ancient pre-Hispanic terraces, it offers one of the most complete views of the Misti, Chachani and Pichu Pichu volcanoes.'},
+   address:'Cayma, camino a Sachaca', hours:{es:'Todos los días · 7:00 a.m. - 6:00 p.m.',en:'Daily · 7:00 a.m. - 6:00 p.m.'}, price:{es:'Ingreso libre',en:'Free entry'}, phone:'(054) 254 200',
+   photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Volc%C3%A1n%20Misti%20desde%20Arequipa%2C%20Per%C3%BA%2C%2010-11-2011%20%281%29.jpg'},
+  {id:'catedral', name:{es:'Catedral Basílica de Arequipa',en:'Arequipa Cathedral'}, district:'cercado', cat:'historicos', rating:4.7, reviews:1520, color:'c1', icon:'🕍',
+   desc:{es:'Imponente catedral neoclásica de sillar en la Plaza de Armas.',en:'An imposing neoclassical sillar-stone cathedral on the Plaza de Armas.'},
+   historia:{es:'Reconstruida tras el terremoto de 1868, alberga uno de los órganos más grandes de Sudamérica y un museo con piezas religiosas coloniales.',en:'Rebuilt after the 1868 earthquake, it houses one of the largest organs in South America and a museum of colonial religious art.'},
+   address:'Plaza de Armas, Cercado', hours:{es:'Lun-Sáb · 7:00 a.m. - 7:00 p.m.',en:'Mon-Sat · 7:00 a.m. - 7:00 p.m.'}, price:{es:'Ingreso libre / museo S/ 10',en:'Free entry / museum S/ 10'}, phone:'(054) 213 149'},
+];
+
+const RESTAURANTS = [
+  {id:'nueva-palomino', name:{es:'La Nueva Palomino',en:'La Nueva Palomino'}, district:'yanahuara', rating:4.6, reviews:380, price:'S/ 30 - S/ 60', color:'c2', icon:'🍲',
+   desc:{es:'Picantería tradicional arequipeña con más de 50 años de historia.',en:'A traditional Arequipa picantería with more than 50 years of history.'},
+   historia:{es:'Una de las picanterías más queridas de Yanahuara, célebre por cocinar sobre fogón a leña y mantener recetas familiares de varias generaciones.',en:'One of the most beloved picanterías in Yanahuara, known for cooking over a wood fire and keeping family recipes passed down through generations.'},
+   address:'Av. Ejército 101, Yanahuara', hours:{es:'Lun-Dom · 11:00 a.m. - 5:00 p.m.',en:'Mon-Sun · 11:00 a.m. - 5:00 p.m.'}, phone:'(054) 215 879',
+   photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Rocoto%20relleno.jpg',
+   menu:[[{es:'Rocoto relleno',en:'Stuffed rocoto pepper'},'S/ 28'],[{es:'Adobo arequipeño',en:'Arequipa-style pork adobo'},'S/ 25'],[{es:'Chupe de camarones',en:'Shrimp chowder'},'S/ 32'],[{es:'Solterito arequipeño',en:'Arequipa-style bean salad'},'S/ 18']]},
+  {id:'sol-de-mayo', name:{es:'Sol de Mayo',en:'Sol de Mayo'}, district:'yanahuara', rating:4.5, reviews:610, price:'S/ 35 - S/ 65', color:'c3', icon:'🌶️',
+   desc:{es:'Picantería histórica fundada en 1897, referente de la cocina arequipeña.',en:'A historic picantería founded in 1897, a landmark of Arequipa cuisine.'},
+   historia:{es:'Con más de un siglo de tradición, es una de las picanterías más antiguas de la ciudad, con patio colonial y peña criolla los fines de semana.',en:"With more than a century of tradition, it is one of the city's oldest picanterías, with a colonial courtyard and live folk music on weekends."},
+   address:'Calle Jerusalén 207, Yanahuara', hours:{es:'Lun-Dom · 12:00 p.m. - 6:00 p.m.',en:'Mon-Sun · 12:00 p.m. - 6:00 p.m.'}, phone:'(054) 254 148',
+   photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Rocoto%20relleno.%20Sol%20de%20mayo%2C%20Arequipa.jpg',
+   menu:[[{es:'Rocoto relleno',en:'Stuffed rocoto pepper'},'S/ 30'],[{es:'Ocopa arequipeña',en:'Arequipa-style ocopa'},'S/ 22'],[{es:'Chupe de camarones',en:'Shrimp chowder'},'S/ 35'],[{es:'Cuy chactado',en:'Fried guinea pig'},'S/ 45']]},
+  {id:'la-benita', name:{es:'La Benita',en:'La Benita'}, district:'cayma', rating:4.4, reviews:290, price:'S/ 25 - S/ 50', color:'c4', icon:'🍛',
+   desc:{es:'Picantería de barrio con ambiente familiar y sazón casera.',en:'A neighborhood picantería with a family atmosphere and homestyle cooking.'},
+   historia:{es:'Un local de Cayma conocido entre locales por sus porciones generosas y su chicha de guiñapo preparada en casa.',en:'A Cayma spot known among locals for generous portions and homemade guiñapo chicha.'},
+   address:'Cayma, cerca a la plaza principal', hours:{es:'Mar-Dom · 11:30 a.m. - 4:30 p.m.',en:'Tue-Sun · 11:30 a.m. - 4:30 p.m.'}, phone:'(054) 254 300',
+   menu:[[{es:'Rocoto relleno',en:'Stuffed rocoto pepper'},'S/ 24'],[{es:'Chicharrón arequipeño',en:'Arequipa-style chicharrón'},'S/ 26'],[{es:'Chaque',en:'Chaque stew'},'S/ 20'],[{es:'Solterito',en:'Bean salad'},'S/ 16']]},
+  {id:'zig-zag', name:{es:'Zig Zag',en:'Zig Zag'}, district:'cercado', rating:4.6, reviews:1250, price:'S/ 50 - S/ 90', color:'c1', icon:'🥩',
+   desc:{es:'Cocina de fusión andina en parrilla de piedra volcánica, en el centro histórico.',en:'Andean fusion cuisine cooked on volcanic stone, in the historic center.'},
+   historia:{es:'Instalado en una casona de sillar del siglo XIX, combina técnicas europeas con insumos andinos servidos sobre piedra volcánica caliente.',en:'Set in a 19th-century sillar-stone house, it blends European techniques with Andean ingredients served on hot volcanic stone.'},
+   address:'Calle Zela 210, Cercado', hours:{es:'Lun-Dom · 12:00 p.m. - 11:00 p.m.',en:'Mon-Sun · 12:00 p.m. - 11:00 p.m.'}, phone:'(054) 206 020',
+   menu:[[{es:'Trilogía andina a la piedra',en:'Andean trilogy on volcanic stone'},'S/ 68'],[{es:'Alpaca a la parrilla',en:'Grilled alpaca'},'S/ 55'],[{es:'Fondue de quesos andinos',en:'Andean cheese fondue'},'S/ 48'],[{es:'Rocoto relleno gourmet',en:'Gourmet stuffed rocoto'},'S/ 32']]},
+  {id:'chicha-acurio', name:{es:'Chicha por Gastón Acurio',en:'Chicha by Gastón Acurio'}, district:'cercado', rating:4.7, reviews:2100, price:'S/ 60 - S/ 110', color:'c5', icon:'🍽️',
+   desc:{es:'Reinterpretación contemporánea de platos tradicionales arequipeños.',en:'A contemporary take on traditional Arequipa dishes.'},
+   historia:{es:'Parte de una reconocida cadena peruana, revisita clásicos de la picantería arequipeña con una presentación más contemporánea.',en:'Part of a well-known Peruvian restaurant group, it reinterprets picantería classics with a more contemporary presentation.'},
+   address:'Santa Catalina 210, Cercado', hours:{es:'Lun-Dom · 12:30-4:00 p.m. y 7:00-10:30 p.m.',en:'Mon-Sun · 12:30-4:00 p.m. and 7:00-10:30 p.m.'}, phone:'(054) 287 360',
+   menu:[[{es:'Rocoto relleno Chicha',en:'Chicha-style stuffed rocoto'},'S/ 34'],[{es:'Chupe de camarones',en:'Shrimp chowder'},'S/ 42'],[{es:'Cuy confitado',en:'Confit guinea pig'},'S/ 58'],[{es:'Queso helado',en:'Queso helado (frozen dessert)'},'S/ 20']]},
+];
+
+const HOSPEDAJES = [
+  {id:'h1', name:'Casona del Sillar', district:'cercado', icon:'🏨', color:'c1'},
+  {id:'h2', name:'Hostal Campiña Verde', district:'sachaca', icon:'🏡', color:'c5'},
+  {id:'h3', name:'Mirador Lodge', district:'yanahuara', icon:'🛎️', color:'c2'},
+];
+
+const EVENTS = [
+  {day:'02', month:{es:'MAY',en:'MAY'}, name:{es:'Festividad de la Virgen de Chapi',en:'Virgin of Chapi Festival'}, place:{es:'Yanahuara',en:'Yanahuara'}, desc:{es:'Procesión y feria religiosa con peregrinos de toda la región.',en:'A religious procession and fair with pilgrims from across the region.'}},
+  {day:'10', month:{es:'JUN',en:'JUN'}, name:{es:'Festivamor Arequipa',en:'Festivamor Arequipa'}, place:{es:'Cerro Colorado',en:'Cerro Colorado'}, desc:{es:'Feria de emprendedores, música en vivo y gastronomía local.',en:'A market for local entrepreneurs with live music and food.'}},
+  {day:'20', month:{es:'JUL',en:'JUL'}, name:{es:'Festival Gastronómico',en:'Food Festival'}, place:{es:'Cercado',en:'Cercado'}, desc:{es:'Encuentro de picanterías y restaurantes con lo mejor de la cocina arequipeña.',en:'A gathering of picanterías and restaurants showcasing the best of Arequipa cuisine.'}},
+  {day:'15', month:{es:'AGO',en:'AUG'}, name:{es:'Aniversario de Arequipa',en:'Arequipa Anniversary'}, place:{es:'Toda la ciudad',en:'Citywide'}, desc:{es:'Corsos, fuegos artificiales y actividades culturales por la fundación española de la ciudad.',en:"Parades, fireworks and cultural events marking the city's Spanish founding."}},
+];
+
+const TRANSPORT = [
+  {icon:'🚌', name:{es:'Buses urbanos',en:'City buses'}, desc:{es:'Rutas y paraderos que conectan el centro con los distritos periféricos.',en:'Routes and stops connecting downtown with outlying districts.'},
+   tips:{es:['Tarifa referencial S/ 1.20 - S/ 1.50','Aplican tarjeta recargable en rutas principales','Frecuencia alta de 6 a.m. a 10 p.m.'],en:['Reference fare S/ 1.20 - S/ 1.50','Rechargeable cards accepted on main routes','High frequency from 6 a.m. to 10 p.m.']}},
+  {icon:'🚕', name:{es:'Taxis y apps',en:'Taxis & ride apps'}, desc:{es:'Aplicaciones de transporte y taxis autorizados para moverte con seguridad.',en:'Ride-hailing apps and licensed taxis to get around safely.'},
+   tips:{es:['Confirma la tarifa antes de subir en taxis de calle','Apps disponibles: InDriver, Uber, Cabify','Recomendado de noche o con equipaje'],en:['Confirm the fare before boarding street taxis','Apps available: InDriver, Uber, Cabify','Recommended at night or with luggage']}},
+  {icon:'🚏', name:{es:'Terminales terrestres',en:'Bus terminals'}, desc:{es:'Terminal Terrestre y Terrapuerto para viajes interprovinciales.',en:'Terminal Terrestre and Terrapuerto for intercity travel.'},
+   tips:{es:['Ubicados en José Luis Bustamante y Rivero','Conexión con Lima, Cusco, Puno y Tacna','Llega con 30-45 min de anticipación'],en:['Located in José Luis Bustamante y Rivero district','Connections to Lima, Cusco, Puno and Tacna','Arrive 30-45 minutes early']}},
+  {icon:'🚗', name:{es:'Alquiler de autos',en:'Car rental'}, desc:{es:'Agencias de alquiler para explorar la campiña y distritos alejados a tu ritmo.',en:'Rental agencies to explore the countryside and outlying districts at your own pace.'},
+   tips:{es:['Licencia de conducir vigente requerida','Ideal para Yura, Chiguata y Characato','Reserva con anticipación en temporada alta'],en:["Valid driver's license required",'Great for Yura, Chiguata and Characato','Book ahead during high season']}},
+];
+
+/* ================= ICONS ================= */
+const ICONS = {
+  star:'<svg class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>',
+  clock:'<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>',
+  phone:'<svg class="icon" viewBox="0 0 24 24"><path d="M6 3h3l1.5 4.5L8 9.5a11 11 0 006.5 6.5l2-2.5L21 15v3a2 2 0 01-2 2C10.6 20 4 13.4 4 5a2 2 0 012-2z"/></svg>',
+  tag:'<svg class="icon" viewBox="0 0 24 24"><path d="M20 12l-8 8-9-9V3h8l9 9z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>',
+  pin:'<svg class="icon" viewBox="0 0 24 24"><path d="M12 21s7-7.5 7-12a7 7 0 10-14 0c0 4.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.3"/></svg>',
+  heart:'<svg class="icon" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0112 5a5.5 5.5 0 019.5 7c-2.5 4.5-9.5 9-9.5 9z"/></svg>',
+  x:'<svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  route:'<svg class="icon" viewBox="0 0 24 24"><path d="M14 3h7v7"/><path d="M21 3l-9 9"/><path d="M5 5h6v2H7v10h10v-4h2v6H5V5z"/></svg>',
+  map:'<svg class="icon" viewBox="0 0 24 24"><path d="M4 5l6-2 6 2 6-2v16l-6 2-6-2-6 2V5z"/><path d="M10 3v16M16 5v16"/></svg>',
+  fork:'<svg class="icon" viewBox="0 0 24 24"><path d="M7 2v8M5 2v5a2 2 0 002 2 2 2 0 002-2V2M17 2c-1.7 0-3 2.5-3 5.5S15.3 12 17 12s1-3 1-3.5V2M17 12v10"/></svg>',
+  calendar:'<svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  bus:'<svg class="icon" viewBox="0 0 24 24"><path d="M4 16V6a2 2 0 012-2h12a2 2 0 012 2v10"/><path d="M4 16h16"/><circle cx="7.5" cy="18.5" r="1.5"/><circle cx="16.5" cy="18.5" r="1.5"/></svg>',
+  bed:'<svg class="icon" viewBox="0 0 24 24"><path d="M3 18v-7a2 2 0 012-2h14a2 2 0 012 2v7"/><path d="M3 14h18M6 9V6h6v3"/></svg>',
+  service:'<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.2-1.6l2-1.5-2-3.4-2.3.9a7 7 0 00-2.7-1.6L13.5 2h-3l-.3 2.8a7 7 0 00-2.7 1.6l-2.3-.9-2 3.4 2 1.5A7 7 0 005 12a7 7 0 00.2 1.6l-2 1.5 2 3.4 2.3-.9a7 7 0 002.7 1.6l.3 2.8h3l.3-2.8a7 7 0 002.7-1.6l2.3.9 2-3.4-2-1.5c.1-.5.2-1 .2-1.6z"/></svg>',
+  compass:'<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9l-2 6-4 2 2-6 4-2z"/></svg>',
+};
+
+/* ================= STATE + HELPERS ================= */
+const state = { lang:'es', favorites:new Set(), placeFilter:'todos', mapFilter:'todos', markers:{} };
+function tx(field){
+  if(field && typeof field==='object' && !Array.isArray(field)){ return field[state.lang] !== undefined ? field[state.lang] : (field.es || field.en || ''); }
+  return field;
+}
+function starRow(rating){ return `${ICONS.star}<span>${rating.toFixed(1)}</span>`; }
+function photoImg(item, alt){
+  if(!item || !item.photo) return '';
+  return `<img class="thumb-photo" src="${item.photo}" alt="${alt||''}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`;
+}
+function directionsUrl(lat,lng){ return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`; }
+
+const QUICK = [
+  {key:'qaD', icon:ICONS.pin, href:'#distritos'},
+  {key:'qaL', icon:ICONS.compass, href:'#lugares'},
+  {key:'qaR', icon:ICONS.fork, href:'#restaurantes'},
+  {key:'qaH', icon:ICONS.bed, href:'#distritos'},
+  {key:'qaT', icon:ICONS.bus, href:'#transporte'},
+  {key:'qaE', icon:ICONS.calendar, href:'#eventos'},
+  {key:'qaS', icon:ICONS.service, href:'#transporte'},
+  {key:'qaM', icon:ICONS.map, href:'#mapa'},
+];
+
+/* ================= RENDER FUNCTIONS ================= */
+function renderQuickActions(){
+  const S = STRINGS[state.lang];
+  document.getElementById('quickActions').innerHTML = QUICK.map(q=>`
+    <a class="qa-item" href="${q.href}"><span class="qa-ic">${q.icon}</span><span>${S[q.key]}</span></a>`).join('');
+}
+
+function renderDistricts(){
+  document.getElementById('districtsGrid').innerHTML = DISTRICTS.map(d=>`
+    <div class="district-card" onclick="openDistrict('${d.id}')">
+      <div class="thumb ${d.color}">${d.icon}</div>
+      <div class="body"><h3>${tx(d.name)}</h3><p>${tx(d.tag)}</p></div>
+    </div>`).join('');
+}
+
+function renderPlaceFilters(){
+  const S = STRINGS[state.lang];
+  const defs = [{id:'todos',label:S.filtTodos},{id:'historicos',label:S.filtHist},{id:'naturales',label:S.filtNat},{id:'culturales',label:S.filtCult}];
+  document.getElementById('placeFilters').innerHTML = defs.map(f=>`
+    <button class="chip ${f.id===state.placeFilter?'active':''}" data-filter="${f.id}" onclick="setPlaceFilter('${f.id}')">${f.label}</button>`).join('');
+}
+function setPlaceFilter(id){ state.placeFilter = id; renderPlaceFilters(); renderPlaces(); }
+
+function renderPlaces(){
+  const S = STRINGS[state.lang];
+  const list = PLACES.filter(p=> state.placeFilter==='todos' || p.cat===state.placeFilter);
+  const grid = document.getElementById('placesGrid');
+  if(!list.length){ grid.innerHTML = `<div class="empty-state">${S.sinCat}</div>`; return; }
+  grid.innerHTML = list.map(p=>`
+    <div class="place-card" onclick="openPlace('${p.id}')">
+      <div class="thumb ${p.color}">
+        <span class="badge">${catLabel(p.cat)}</span>
+        <button class="fav ${state.favorites.has(p.id)?'active':''}" onclick="event.stopPropagation();toggleFav('${p.id}', this)">${ICONS.heart}</button>
+        ${p.icon}
+      </div>
+      <div class="body">
+        <h3>${tx(p.name)}</h3>
+        <div class="rating">${starRow(p.rating)}<span style="color:var(--ink-soft);font-weight:500;">(${p.reviews})</span></div>
+        <p class="desc">${tx(p.desc)}</p>
+        <div class="foot"><span>${tx(DISTRICTS.find(d=>d.id===p.district)?.name)}</span><span>${tx(p.price)}</span></div>
+      </div>
+    </div>`).join('');
+}
+
+function renderRestaurants(){
+  document.getElementById('restaurantsGrid').innerHTML = RESTAURANTS.map(r=>`
+    <div class="place-card" onclick="openRestaurant('${r.id}')">
+      <div class="thumb ${r.color}">
+        <span class="badge">${STRINGS[state.lang].badgeResto}</span>
+        <button class="fav ${state.favorites.has(r.id)?'active':''}" onclick="event.stopPropagation();toggleFav('${r.id}', this)">${ICONS.heart}</button>
+        ${r.icon}
+      </div>
+      <div class="body">
+        <h3>${tx(r.name)}</h3>
+        <div class="rating">${starRow(r.rating)}<span style="color:var(--ink-soft);font-weight:500;">(${r.reviews})</span></div>
+        <p class="desc">${tx(r.desc)}</p>
+        <div class="foot"><span>${tx(DISTRICTS.find(d=>d.id===r.district)?.name)}</span><span>${r.price}</span></div>
+      </div>
+    </div>`).join('');
+}
+
+function renderMapFilters(){
+  const S = STRINGS[state.lang];
+  const defs = [{id:'todos',label:S.mfTodos},{id:'distrito',label:S.mfD},{id:'lugar',label:S.mfL},{id:'restaurante',label:S.mfR}];
+  document.getElementById('mapFilters').innerHTML = defs.map(f=>`
+    <button class="chip ${f.id===state.mapFilter?'active':''}" data-mfilter="${f.id}" onclick="setMapFilter('${f.id}')">${f.label}</button>`).join('');
+}
+function setMapFilter(id){
+  state.mapFilter = id; renderMapFilters();
+  if(!mainMap) return;
+  Object.keys(state.markers).forEach(k=>{
+    state.markers[k].forEach(mk=>{
+      const show = id==='todos' || id===k;
+      if(show){ if(!mainMap.hasLayer(mk)) mainMap.addLayer(mk); } else { if(mainMap.hasLayer(mk)) mainMap.removeLayer(mk); }
+    });
+  });
+}
+
+function renderEvents(){
+  document.getElementById('eventsList').innerHTML = EVENTS.map(e=>`
+    <div class="event-row">
+      <div class="event-date"><strong>${e.day}</strong><span>${tx(e.month)}</span></div>
+      <div class="event-body"><h4>${tx(e.name)}</h4><p>${tx(e.desc)}</p><span class="loc">${ICONS.pin} ${tx(e.place)}</span></div>
+    </div>`).join('');
+}
+
+function renderTransport(){
+  document.getElementById('transportGrid').innerHTML = TRANSPORT.map(t=>`
+    <div class="transport-card">
+      <div class="qa-ic" style="background:var(--cream-2);color:var(--forest);width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;">${t.icon}</div>
+      <h4>${tx(t.name)}</h4><p>${tx(t.desc)}</p>
+      <ul>${tx(t.tips).map(x=>`<li>${x}</li>`).join('')}</ul>
+    </div>`).join('');
+}
+
+/* ================= FAVORITES / TOAST ================= */
+function toggleFav(id, el){
+  const S = STRINGS[state.lang];
+  if(state.favorites.has(id)){ state.favorites.delete(id); el.classList.remove('active'); showToast(S.toastQuit); }
+  else{ state.favorites.add(id); el.classList.add('active'); showToast(S.toastSave); }
+}
+function showToast(msg){
+  const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(window.__toastTimer); window.__toastTimer = setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+/* ================= MODALS ================= */
+function openModal(html){
+  document.getElementById('modalBox').innerHTML = html;
+  document.getElementById('modalOverlay').classList.add('show');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('show');
+  document.body.style.overflow='';
+  if(window.__modalMap){ window.__modalMap.remove(); window.__modalMap=null; }
+}
+document.getElementById('modalOverlay').addEventListener('click', e=>{ if(e.target.id==='modalOverlay') closeModal(); });
+
+function openPlace(id){
+  const S = STRINGS[state.lang];
+  const p = PLACES.find(x=>x.id===id); if(!p) return;
+  const d = DISTRICTS.find(x=>x.id===p.district);
+  openModal(`
+    <button class="modal-close" onclick="closeModal()">${ICONS.x}</button>
+    <div class="modal-hero ${p.color}">${p.icon}</div>
+    <div class="modal-content">
+      <span class="cat-badge">${catLabel(p.cat) || S.badgeLugar}</span>
+      <h3>${tx(p.name)}</h3>
+      <div class="modal-rating">${starRow(p.rating)}<span class="count">(${p.reviews})</span></div>
+      <div class="gallery-row"><div class="${p.color}">${p.icon}</div><div class="c4">🏔️</div><div class="c5">🌇</div></div>
+      <div class="modal-desc"><h4>${S.historiaL}</h4><p>${tx(p.historia)}</p></div>
+      <div class="info-list">
+        <div class="row">${ICONS.pin}<div><b>${S.dirL}</b>${p.address} · ${tx(d?.name)}</div></div>
+        <div class="row">${ICONS.clock}<div><b>${S.horL}</b>${tx(p.hours)}</div></div>
+        <div class="row">${ICONS.tag}<div><b>${S.precioL}</b>${tx(p.price)}</div></div>
+        <div class="row">${ICONS.phone}<div><b>${S.telL}</b>${p.phone}</div></div>
+      </div>
+      <div id="miniMapPlace" class="mini-map"></div>
+      <div class="modal-actions">
+        <a class="btn btn-primary" href="${directionsUrl(d.lat,d.lng)}" target="_blank" rel="noopener">${ICONS.route} ${S.comoLlegar}</a>
+        <button class="btn btn-ghost" onclick="toggleFav('${p.id}', this)">${ICONS.heart} ${S.guardarBtn}</button>
+      </div>
+    </div>`);
+  setTimeout(()=>initMiniMap('miniMapPlace', d.lat, d.lng, tx(p.name)), 50);
+}
+
+function openRestaurant(id){
+  const S = STRINGS[state.lang];
+  const r = RESTAURANTS.find(x=>x.id===id); if(!r) return;
+  const d = DISTRICTS.find(x=>x.id===r.district);
+  openModal(`
+    <button class="modal-close" onclick="closeModal()">${ICONS.x}</button>
+    <div class="modal-hero ${r.color}">${r.icon}</div>
+    <div class="modal-content">
+      <span class="cat-badge">${S.badgeResto}</span>
+      <h3>${tx(r.name)}</h3>
+      <div class="modal-rating">${starRow(r.rating)}<span class="count">(${r.reviews}) · ${r.price}</span></div>
+      <div class="gallery-row"><div class="${r.color}">${r.icon}</div><div class="c3">🌶️</div><div class="c1">🍽️</div></div>
+      <div class="modal-desc"><h4>${S.sobreL}</h4><p>${tx(r.historia)}</p></div>
+      <div class="modal-desc"><h4>${S.menuL}</h4>
+        <table class="menu-table">${r.menu.map(m=>`<tr><td>${tx(m[0])}</td><td>${m[1]}</td></tr>`).join('')}</table>
+      </div>
+      <div class="info-list">
+        <div class="row">${ICONS.pin}<div><b>${S.dirL}</b>${r.address} · ${tx(d?.name)}</div></div>
+        <div class="row">${ICONS.clock}<div><b>${S.horL}</b>${tx(r.hours)}</div></div>
+        <div class="row">${ICONS.phone}<div><b>${S.telL}</b>${r.phone}</div></div>
+      </div>
+      <div id="miniMapResto" class="mini-map"></div>
+      <div class="modal-actions">
+        <a class="btn btn-primary" href="${directionsUrl(d.lat,d.lng)}" target="_blank" rel="noopener">${ICONS.route} ${S.comoLlegar}</a>
+        <a class="btn btn-outline" href="tel:${r.phone.replace(/[^\d+]/g,'')}">${ICONS.phone} ${S.reservarBtn}</a>
+        <button class="btn btn-ghost" onclick="toggleFav('${r.id}', this)">${ICONS.heart} ${S.guardarBtn}</button>
+      </div>
+    </div>`);
+  setTimeout(()=>initMiniMap('miniMapResto', d.lat, d.lng, tx(r.name)), 50);
+}
+
+function openDistrict(id){ const d = DISTRICTS.find(x=>x.id===id); if(!d) return; renderDistrictModal(d.id, 'todos'); }
+function renderDistrictModal(districtId, tab){
+  const S = STRINGS[state.lang];
+  const d = DISTRICTS.find(x=>x.id===districtId); if(!d) return;
+  const lugares = PLACES.filter(p=>p.district===d.id);
+  const restos = RESTAURANTS.filter(p=>p.district===d.id);
+  const hospedajes = HOSPEDAJES.filter(p=>p.district===d.id);
+  const tabs = [
+    {id:'todos', name:S.dmTodos, count: lugares.length+restos.length+hospedajes.length},
+    {id:'lugares', name:S.dmLugares, count: lugares.length},
+    {id:'restaurantes', name:S.dmRestaurantes, count: restos.length},
+    {id:'hospedajes', name:S.dmHospedajes, count: hospedajes.length},
+  ];
+  let items = [];
+  if(tab==='todos'||tab==='lugares') items.push(...lugares.map(p=>({...p, kind:'lugar'})));
+  if(tab==='todos'||tab==='restaurantes') items.push(...restos.map(p=>({...p, kind:'restaurante'})));
+  if(tab==='todos'||tab==='hospedajes') items.push(...hospedajes.map(p=>({...p, kind:'hospedaje'})));
+
+  openModal(`
+    <button class="modal-close" onclick="closeModal()">${ICONS.x}</button>
+    <div class="modal-hero ${d.color}">${d.icon}</div>
+    <div class="modal-content">
+      <span class="cat-badge">${S.badgeDistrito}</span>
+      <h3>${tx(d.name)}</h3>
+      <p style="color:var(--ink-soft);font-size:14.5px;margin-bottom:6px;">${tx(d.tag)}</p>
+      <div class="dm-tabs">${tabs.map(t=>`<button class="dm-tab ${t.id===tab?'active':''}" onclick="renderDistrictModal('${d.id}','${t.id}')">${t.name} (${t.count})</button>`).join('')}</div>
+      <div class="dm-list">
+        ${items.length? items.map(it=>`
+          <div class="dm-row" onclick="closeModal();setTimeout(()=>${it.kind==='lugar'?`openPlace('${it.id}')`:it.kind==='restaurante'?`openRestaurant('${it.id}')`:`void(0)`},260)">
+            <div class="dm-ic ${it.color||'c4'}">${it.icon}</div>
+            <div class="t"><b>${typeof it.name==='object'?tx(it.name):it.name}</b><span>${it.kind==='lugar'?S.badgeLugar:it.kind==='restaurante'?S.badgeResto:S.badgeHospedaje}</span></div>
+          </div>`).join('') : `<div class="empty-state">${S.dmSinItems}</div>`}
+      </div>
+      <div id="miniMapDistrict" class="mini-map" style="margin-top:18px;"></div>
+      <div class="modal-actions">
+        <a class="btn btn-primary" href="${directionsUrl(d.lat,d.lng)}" target="_blank" rel="noopener">${ICONS.route} ${S.comoLlegar}</a>
+        <button class="btn btn-ghost" onclick="closeModal();window.location.hash='#mapa';">${ICONS.map} ${S.verMapaGeneralBtn}</button>
+      </div>
+    </div>`);
+  setTimeout(()=>initMiniMap('miniMapDistrict', d.lat, d.lng, tx(d.name)), 50);
+}
+
+function initMiniMap(elId, lat, lng, label){
+  const el = document.getElementById(elId); if(!el || typeof L==='undefined') return;
+  if(window.__modalMap){ window.__modalMap.remove(); }
+  const m = L.map(elId, {zoomControl:false, attributionControl:false, scrollWheelZoom:false}).setView([lat,lng], 14);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(m);
+  L.marker([lat,lng]).addTo(m).bindPopup(label);
+  window.__modalMap = m;
+}
+
+/* ================= MAIN MAP ================= */
+let mainMap;
+function initMainMap(){
+  if (!mainMap) {
+    mainMap = L.map('leaflet-map', {scrollWheelZoom:false}).setView([-16.398, -71.535], 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'&copy; OpenStreetMap contributors'}).addTo(mainMap);
+  } else {
+    // Si ya existía, removemos los marcadores antiguos para reconstruirlos en base al idioma seleccionado
+    if (state.markers.distrito) state.markers.distrito.forEach(m => mainMap.removeLayer(m));
+    if (state.markers.lugar) state.markers.lugar.forEach(m => mainMap.removeLayer(m));
+    if (state.markers.restaurante) state.markers.restaurante.forEach(m => mainMap.removeLayer(m));
+  }
+
+  const colorFor = {distrito:'#24402E', lugar:'#B5744A', restaurante:'#C99A3E'};
+  function dotIcon(color){ return L.divIcon({className:'', html:`<div style="width:16px;height:16px;border-radius:50%;background:${color};border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);"></div>`, iconSize:[16,16]}); }
+  
+  state.markers.distrito = DISTRICTS.map(d=>{
+    const mk = L.marker([d.lat,d.lng], {icon:dotIcon(colorFor.distrito)}).addTo(mainMap);
+    mk.bindPopup(`<b>${tx(d.name)}</b><br>${tx(d.tag)}<br><a href="#" onclick="closeModal();openDistrict('${d.id}');return false;">${STRINGS[state.lang].verDistritoLink}</a>`);
+    return mk;
+  });
+  state.markers.lugar = PLACES.map(p=>{
+    const base = DISTRICTS.find(x=>x.id===p.district);
+    const mk = L.marker([base.lat + (Math.random()-0.5)*0.004, base.lng + (Math.random()-0.5)*0.004], {icon:dotIcon(colorFor.lugar)}).addTo(mainMap);
+    mk.bindPopup(`<b>${tx(p.name)}</b><br>★ ${p.rating} · ${p.reviews}<br><a href="#" onclick="openPlace('${p.id}');return false;">${STRINGS[state.lang].verDetalleLink}</a>`);
+    return mk;
+  });
+  state.markers.restaurante = RESTAURANTS.map(r=>{
+    const base = DISTRICTS.find(x=>x.id===r.district);
+    const mk = L.marker([base.lat + (Math.random()-0.5)*0.004, base.lng + (Math.random()-0.5)*0.004], {icon:dotIcon(colorFor.restaurante)}).addTo(mainMap);
+    mk.bindPopup(`<b>${tx(r.name)}</b><br>${r.price}<br><a href="#" onclick="openRestaurant('${r.id}');return false;">${STRINGS[state.lang].verDetalleLink}</a>`);
+    return mk;
+  });
+
+  setMapFilter(state.mapFilter);
+}
+
+/* ================= SEARCH ================= */
+const searchInput = document.getElementById('searchInput');
+const searchResults = document.getElementById('searchResults');
+function iconFor(kind){ return kind==='distrito'?ICONS.pin:kind==='restaurante'?ICONS.fork:ICONS.compass; }
+searchInput.addEventListener('input', ()=>{
+  const q = searchInput.value.trim().toLowerCase();
+  const S = STRINGS[state.lang];
+  if(!q){ searchResults.classList.remove('show'); return; }
+  const results = [];
+  DISTRICTS.forEach(d=>{ if(tx(d.name).toLowerCase().includes(q)) results.push({kind:'distrito', id:d.id, name:tx(d.name), sub:tx(d.tag)}); });
+  PLACES.forEach(p=>{ if(tx(p.name).toLowerCase().includes(q)) results.push({kind:'lugar', id:p.id, name:tx(p.name), sub:tx(DISTRICTS.find(d=>d.id===p.district)?.name)}); });
+  RESTAURANTS.forEach(r=>{ if(tx(r.name).toLowerCase().includes(q)) results.push({kind:'restaurante', id:r.id, name:tx(r.name), sub:tx(DISTRICTS.find(d=>d.id===r.district)?.name)}); });
+  searchResults.innerHTML = results.length ? results.slice(0,8).map(r=>`
+    <div class="sr-item" onclick="selectSearch('${r.kind}','${r.id}')">
+      <div class="sr-icon">${iconFor(r.kind)}</div>
+      <div class="sr-text"><b>${r.name}</b><span>${r.sub||''}</span></div>
+    </div>`).join('') : `<div class="search-empty">${S.searchEmpty} "${searchInput.value}".</div>`;
+  searchResults.classList.add('show');
+});
+document.addEventListener('click', (e)=>{ if(!e.target.closest('.search-wrap')) searchResults.classList.remove('show'); });
+
+// Modificado para cambiar la pestaña de fondo antes de abrir el modal en el buscador
+function selectSearch(kind, id){
+  searchResults.classList.remove('show'); searchInput.value='';
+  if(kind==='distrito') {
+    window.location.hash = '#distritos';
+    setTimeout(() => openDistrict(id), 150);
+  } else if(kind==='lugar') {
+    window.location.hash = '#lugares';
+    setTimeout(() => openPlace(id), 150);
+  } else {
+    window.location.hash = '#restaurantes';
+    setTimeout(() => openRestaurant(id), 150);
+  }
+}
+
+/* ================= NAV / BOTTOM TABS ================= */
+const btnMenu = document.getElementById('btnMenu');
+const mobileMenu = document.getElementById('mobileMenu');
+btnMenu.addEventListener('click', ()=> mobileMenu.classList.toggle('open'));
+function closeMobileMenu(){ mobileMenu.classList.remove('open'); }
+
+const bottomLinks = document.querySelectorAll('.bottom-nav a');
+
+/* ================= SPA ROUTER ================= */
+// Controla qué secciones se renderizan basándose en la URL actual (#)
+function navigateTo(hash) {
+  let targetId = hash.replace('#', '');
+  if (!targetId || targetId === 'inicio') {
+    targetId = 'inicio';
+  }
+
+  // Lista de secciones del sitio que controlaremos en el enrutamiento
+  const views = ['inicio', 'quick-actions', 'distritos', 'lugares', 'restaurantes', 'mapa', 'eventos', 'transporte'];
+
+  views.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+
+    if (targetId === 'inicio') {
+      // En el Home solo mostramos el Hero (inicio) y la barra de categorías (quick-actions)
+      if (id === 'inicio' || id === 'quick-actions') {
+        el.classList.remove('hidden');
+      } else {
+        el.classList.add('hidden');
+      }
+    } else {
+      // Para cualquier otra sección, la aislamos por completo
+      if (id === targetId) {
+        el.classList.remove('hidden');
+      } else {
+        el.classList.add('hidden');
+      }
+    }
+  });
+
+  // Ajuste especial para Leaflet cuando la pestaña activa pasa a ser el mapa
+  if (targetId === 'mapa') {
+    setTimeout(() => {
+      initMainMap();
+      if (mainMap) {
+        mainMap.invalidateSize();
+      }
+    }, 100);
+  }
+
+  // Sincroniza visualmente los indicadores de barra inferior activa (bottom-nav)
+  bottomLinks.forEach(a => {
+    const tabId = targetId === 'lugares' ? 'distritos' : (targetId === 'eventos' || targetId === 'transporte') ? 'mapa' : (targetId === 'contacto' ? 'mas' : targetId);
+    a.classList.toggle('active', a.dataset.tab === tabId);
+  });
+
+  // Lleva la ventana al tope superior al cambiar de vista
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function handleRouting() {
+  const hash = window.location.hash || '#inicio';
+  navigateTo(hash);
+}
+
+// Escucha cambios en el enlace (#) para enrutar de forma nativa
+window.addEventListener('hashchange', handleRouting);
+
+
+/* ================= LOCALIZATION SYSTEM ================= */
+function applyLanguage(lang){
+  state.lang = lang;
+  document.getElementById('langToggleBtn').textContent = lang === 'es' ? 'EN' : 'ES';
+
+  // Cambia textos traducidos estáticos que usen data-i18n
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    if (STRINGS[lang][key]) {
+      el.innerHTML = STRINGS[lang][key];
+    }
+  });
+
+  // Cambia placeholders de inputs traducibles
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const key = el.dataset.i18nPh;
+    if (STRINGS[lang][key]) {
+      el.placeholder = STRINGS[lang][key];
+    }
+  });
+
+  // Forzar repintado de componentes dinámicos bilingües
+  renderQuickActions();
+  renderDistricts();
+  renderPlaceFilters();
+  renderPlaces();
+  renderRestaurants();
+  renderMapFilters();
+  renderEvents();
+  renderTransport();
+
+  // Si el mapa ya fue inicializado, repinta los popups en el nuevo idioma
+  if (mainMap) {
+    initMainMap();
+  }
+}
+
+/* ================= LANGUAGE FLOW ================= */
+let pendingLang = null;
+document.getElementById('btnExplorar').addEventListener('click', ()=>{
+  document.getElementById('splashScreen').classList.add('hidden');
+  document.getElementById('langScreen').classList.remove('hidden');
+});
+function pickLanguage(lang){
+  pendingLang = lang;
+  document.querySelectorAll('.lang-option').forEach(el=> el.classList.toggle('selected', el.dataset.lang===lang));
+  document.getElementById('btnContinue').classList.add('enabled');
+}
+document.getElementById('btnContinue').addEventListener('click', ()=>{
+  if(!pendingLang) return;
+  document.getElementById('langScreen').classList.add('hidden');
+  document.getElementById('appRoot').classList.remove('hidden');
+  document.body.classList.remove('splash-active');
+  applyLanguage(pendingLang);
+  
+  // Ejecuta el primer enrutamiento dinámico al iniciar la aplicación
+  handleRouting();
+});
+</script>
+</body>
+</html>
